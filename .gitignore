@@ -1,0 +1,15 @@
+node_modules/
+.next/
+out/
+.env
+.env.local
+*.db
+*.db-journal
+prisma/dev.db*
+coverage/
+data/
+
+# Large local brand assets and QA screenshots (site assets live in public/branding/)
+Branding/
+visual-tests/
+*.zip

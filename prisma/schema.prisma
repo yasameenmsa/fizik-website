@@ -1,0 +1,86 @@
+// Fizik data model.
+// Local development: SQLite (no database server needed on this machine).
+// Production: change provider to "postgresql" and set DATABASE_URL accordingly
+// (models are provider-agnostic). R2/R3 models are designed now, built later.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Booking {
+  id             String   @id @default(cuid())
+  name           String
+  phone          String
+  problem        String // condition slug, or "other"
+  preferredTime  String
+  consent        Boolean
+  status         String   @default("new") // new | contacted | confirmed | cancelled
+  idempotencyKey String   @unique // double-submit protection
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@index([status])
+  @@index([createdAt])
+}
+
+model AdminUser {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String
+  createdAt    DateTime @default(now())
+}
+
+// ---- Release 2 (Academy) — designed now, built in R2 ----
+model Program {
+  id            String         @id @default(cuid())
+  slug          String         @unique
+  titleAr       String
+  titleEn       String
+  detailsAr     String
+  detailsEn     String
+  trainer       String
+  date          String
+  price         String // placeholder until client supplies pricing
+  capacity      Int
+  accreditation String?
+  status        String         @default("draft") // draft | published
+  registrations Registration[]
+  waitlist      WaitlistEntry[]
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+}
+
+model Registration {
+  id        String   @id @default(cuid())
+  programId String
+  program   Program  @relation(fields: [programId], references: [id], onDelete: Cascade)
+  name      String
+  email     String
+  phone     String
+  role      String // therapist | student | doctor
+  status    String   @default("held") // held (24h) | confirmed | released
+  expiresAt DateTime?
+  createdAt DateTime @default(now())
+
+  @@unique([programId, email])
+  @@index([programId])
+}
+
+model WaitlistEntry {
+  id        String   @id @default(cuid())
+  programId String
+  program   Program  @relation(fields: [programId], references: [id], onDelete: Cascade)
+  name      String
+  email     String
+  phone     String
+  role      String
+  createdAt DateTime @default(now())
+
+  @@unique([programId, email])
+  @@index([programId])
+}

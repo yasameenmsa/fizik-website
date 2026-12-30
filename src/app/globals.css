@@ -1,0 +1,94 @@
+@import "tailwindcss";
+
+@theme {
+  --color-almond: #ede0d0;
+  --color-almond-deep: #e4d3bc;
+  --color-ink: #2b2522;
+  --color-clinic: #c66231;
+  --color-clinic-strong: #9e4218;
+  --color-academy: #85a2a6;
+  --color-academy-strong: #4a6b72;
+  --color-community: #88917c;
+  --color-community-strong: #5c664a;
+  --color-buff: #e2b280;
+  --color-lion: #c49e7a;
+  --color-whatsapp: #1faa55;
+
+  --animate-orbit: orbit var(--duration, 20s) linear infinite;
+  --animate-spin-slow: spin 24s linear infinite;
+  --animate-float: float 7s ease-in-out infinite;
+
+  @keyframes orbit {
+    from {
+      transform: rotate(calc(var(--angle, 0) * 1deg))
+        translateY(calc(var(--radius, 160) * 1px))
+        rotate(calc(var(--angle, 0) * -1deg));
+    }
+    to {
+      transform: rotate(calc(var(--angle, 0) * 1deg + 360deg))
+        translateY(calc(var(--radius, 160) * 1px))
+        rotate(calc(var(--angle, 0) * -1deg - 360deg));
+    }
+  }
+  @keyframes float {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-12px);
+    }
+  }
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--color-almond);
+  color: var(--color-ink);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Font system: Arabic UI uses IBM Plex Sans Arabic (headings) + Tajawal (body);
+   English UI uses Italiana (display headings) + Cabin (body). */
+html[lang="ar"] body {
+  font-family: var(--font-tajawal), system-ui, sans-serif;
+}
+html[lang="en"] body {
+  font-family: var(--font-cabin), system-ui, sans-serif;
+}
+.fizik-display {
+  letter-spacing: 0.01em;
+}
+html[lang="ar"] .fizik-display {
+  font-family: var(--font-plex-ar), system-ui, sans-serif;
+  font-weight: 700;
+}
+html[lang="en"] .fizik-display {
+  font-family: var(--font-italiana), Georgia, serif;
+  font-weight: 400;
+}
+
+::selection {
+  background: var(--color-clinic);
+  color: #fff;
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-clinic-strong);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .animate-orbit,
+  .animate-spin-slow,
+  .animate-float {
+    animation: none !important;
+  }
+}
