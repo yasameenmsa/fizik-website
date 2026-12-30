@@ -31,15 +31,15 @@ export function LanguageToggle() {
       onClick={() => setLang(isAr ? "en" : "ar")}
       className="relative h-11 w-[4.75rem] shrink-0 cursor-pointer rounded-full border border-ink/15 bg-white/70 shadow-inner transition-colors hover:border-clinic"
     >
-      <span className="absolute inset-y-0 start-3 flex items-center text-[11px] font-bold text-ink/50">
+      <span className="absolute inset-y-0 left-3 flex items-center text-[11px] font-bold text-ink/50">
         EN
       </span>
-      <span className="absolute inset-y-0 end-3 flex items-center text-[11px] font-bold text-ink/50">
+      <span className="absolute inset-y-0 right-3 flex items-center text-[11px] font-bold text-ink/50">
         ع
       </span>
       <span
         className="absolute top-1 grid size-9 place-items-center rounded-full bg-clinic-strong text-xs font-bold text-white shadow transition-all duration-300"
-        style={{ insetInlineStart: isAr ? 4 : "calc(100% - 2.25rem - 4px)" }}
+        style={{ left: isAr ? "calc(100% - 2.25rem - 4px)" : 4 }}
       >
         {isAr ? "ع" : "EN"}
       </span>

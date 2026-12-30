@@ -20,7 +20,7 @@ const BRANCH_ORDER: BranchKey[] = ["clinic", "academy", "community"];
  * "The Turn" — Concept 1's signature interaction, home page only.
  * The supplied triskelion seal rotates 120° toward the chosen branch, that
  * branch's arc brightens, and the hero floods with its colour before the
- * browser follows the link. The Book hub at the bottom never moves.
+ * browser follows the link. The Book hub below the wheel never moves.
  * Nothing moves on its own: no orbit, no loop. With reduced motion the turn
  * is skipped and every link behaves like a plain link.
  */
@@ -104,96 +104,99 @@ export function TurnWheel({
     <div
       role="group"
       aria-label={t("hero.pickBranch")}
-      className="relative mx-auto aspect-square w-full max-w-[20rem] select-none"
+      className="mx-auto w-full max-w-[20rem] select-none"
       onMouseLeave={() => {
         if (!leaving) onActiveChange(null);
       }}
     >
-      {/* Soft backdrop disc */}
-      <div
-        aria-hidden
-        className="absolute size-[62%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-white/50 shadow-[inset_0_2px_18px_rgba(43,37,34,0.08)] transition-colors duration-500 motion-reduce:transition-none"
-        style={{ left: RING_CENTER.left, top: RING_CENTER.top }}
-      />
-
-      {/* Three branch arcs around the seal */}
-      <svg
-        aria-hidden="true"
-        viewBox="0 0 100 100"
-        className="absolute size-[74%] -translate-x-1/2 -translate-y-1/2"
-        style={{ left: RING_CENTER.left, top: RING_CENTER.top }}
-      >
-        {RING_ARCS.map(({ key, d }) => (
-          <path
-            key={key}
-            d={d}
-            fill="none"
-            stroke={ARC_COLORS[key]}
-            strokeWidth="5"
-            strokeLinecap="round"
-            className={cn(
-              "transition-opacity duration-300 motion-reduce:transition-none",
-              active && active !== key ? "opacity-30" : "opacity-95",
-            )}
-          />
-        ))}
-      </svg>
-
-      {/* The supplied triskelion seal — turns toward the chosen branch */}
-      <div
-        className="absolute -translate-x-1/2 -translate-y-1/2"
-        style={{ left: RING_CENTER.left, top: RING_CENTER.top }}
-      >
+      <div className="relative aspect-square w-full">
+        {/* Soft backdrop disc */}
         <div
-          style={{ transform: `rotate(${rotation}deg)` }}
-          className="size-36 rounded-full bg-white p-1 shadow-[0_24px_48px_-20px_rgba(158,66,24,0.6)] ring-4 ring-white/70 transition-transform duration-500 ease-out motion-reduce:transition-none sm:size-44"
+          aria-hidden
+          className="absolute size-[62%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-white/50 shadow-[inset_0_2px_18px_rgba(43,37,34,0.08)] transition-colors duration-500 motion-reduce:transition-none"
+          style={{ left: RING_CENTER.left, top: RING_CENTER.top }}
+        />
+
+        {/* Three branch arcs around the seal */}
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 100 100"
+          className="absolute size-[74%] -translate-x-1/2 -translate-y-1/2"
+          style={{ left: RING_CENTER.left, top: RING_CENTER.top }}
         >
-          <Image
-            src="/branding/icon.png"
-            alt="Fizik triskelion"
-            width={192}
-            height={192}
-            priority
-            className="size-full rounded-full object-cover"
-          />
+          {RING_ARCS.map(({ key, d }) => (
+            <path
+              key={key}
+              d={d}
+              fill="none"
+              stroke={ARC_COLORS[key]}
+              strokeWidth="5"
+              strokeLinecap="round"
+              className={cn(
+                "transition-opacity duration-300 motion-reduce:transition-none",
+                active && active !== key ? "opacity-30" : "opacity-95",
+              )}
+            />
+          ))}
+        </svg>
+
+        {/* The supplied triskelion seal — turns toward the chosen branch */}
+        <div
+          className="absolute -translate-x-1/2 -translate-y-1/2"
+          style={{ left: RING_CENTER.left, top: RING_CENTER.top }}
+        >
+          <div
+            style={{ transform: `rotate(${rotation}deg)` }}
+            className="size-36 rounded-full bg-white p-1 shadow-[0_24px_48px_-20px_rgba(158,66,24,0.6)] ring-4 ring-white/70 transition-transform duration-500 ease-out motion-reduce:transition-none sm:size-44"
+          >
+            <Image
+              src="/branding/icon.png"
+              alt="Fizik triskelion"
+              width={192}
+              height={192}
+              priority
+              className="size-full rounded-full object-cover"
+            />
+          </div>
         </div>
+
+        {/* Branch arms */}
+        {BRANCHES.map((branch) => {
+          const isActive = active === branch.key;
+          return (
+            <Link
+              key={branch.key}
+              href={branch.href}
+              style={POSITION[branch.key]}
+              onMouseEnter={() => {
+                if (!leaving) onActiveChange(branch.key);
+              }}
+              onFocus={() => onActiveChange(branch.key)}
+              onClick={(event) => enterBranch(event, branch.key, branch.href)}
+              className={cn(
+                "absolute z-10 inline-flex min-h-11 -translate-x-1/2 -translate-y-1/2 items-center gap-2 rounded-full border-2 px-4 text-sm font-bold shadow-[0_12px_24px_-16px_rgba(43,37,34,0.6)] transition-all duration-200 motion-reduce:transition-none",
+                isActive
+                  ? cn(ACTIVE_STYLES[branch.key], "scale-105")
+                  : "border-ink/10 bg-white/95 text-ink hover:border-ink/25",
+              )}
+            >
+              <span aria-hidden className={cn("size-2.5 rounded-full", DOT_STYLES[branch.key])} />
+              {branch.name[lang]}
+            </Link>
+          );
+        })}
       </div>
 
-      {/* Branch arms */}
-      {BRANCHES.map((branch) => {
-        const isActive = active === branch.key;
-        return (
-          <Link
-            key={branch.key}
-            href={branch.href}
-            style={POSITION[branch.key]}
-            onMouseEnter={() => {
-              if (!leaving) onActiveChange(branch.key);
-            }}
-            onFocus={() => onActiveChange(branch.key)}
-            onClick={(event) => enterBranch(event, branch.key, branch.href)}
-            className={cn(
-              "absolute z-10 inline-flex min-h-11 -translate-x-1/2 -translate-y-1/2 items-center gap-2 rounded-full border-2 px-4 text-sm font-bold shadow-[0_12px_24px_-16px_rgba(43,37,34,0.6)] transition-all duration-200 motion-reduce:transition-none",
-              isActive
-                ? cn(ACTIVE_STYLES[branch.key], "scale-105")
-                : "border-ink/10 bg-white/95 text-ink hover:border-ink/25",
-            )}
-          >
-            <span aria-hidden className={cn("size-2.5 rounded-full", DOT_STYLES[branch.key])} />
-            {branch.name[lang]}
-          </Link>
-        );
-      })}
-
-      {/* The hub that never moves: booking is always the centre dot */}
-      <Link
-        href="/book"
-        style={{ left: "50%", top: "86%" }}
-        className="absolute z-10 inline-flex min-h-11 -translate-x-1/2 -translate-y-1/2 items-center gap-1.5 rounded-full bg-clinic-strong px-4 text-sm font-bold text-white shadow-[0_14px_28px_-14px_rgba(158,66,24,0.85)] transition-colors hover:bg-clinic-strong/90"
-      >
-        <CalendarHeart className="size-4" aria-hidden />
-        {t("common.bookNow")}
-      </Link>
+      {/* The hub that never moves: booking sits below the wheel, clear of the arcs */}
+      <div className="mt-5 flex justify-center">
+        <Link
+          href="/book"
+          className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-clinic-strong px-4 text-sm font-bold text-white shadow-[0_14px_28px_-14px_rgba(158,66,24,0.85)] transition-colors hover:bg-clinic-strong/90"
+        >
+          <CalendarHeart className="size-4" aria-hidden />
+          {t("common.bookNow")}
+        </Link>
+      </div>
     </div>
   );
 }
